@@ -1,8 +1,8 @@
-# Cylinder Vortex Shedding — Lattice Boltzmann CFD
+# Cylinder vortex shedding with lattice Boltzmann
 
 ![tests](https://github.com/tunassahin/cylinder-vortex-shedding/actions/workflows/tests.yml/badge.svg)
 
-A from-scratch **Lattice Boltzmann (D2Q9)** solver for unsteady flow past a cylinder in a channel at **Re = 100**, benchmarked against the classic **Schäfer & Turek (1996) "2D-2"** test case — the standard check for any incompressible unsteady CFD code.
+My own lattice Boltzmann (D2Q9) solver for flow past a cylinder in a channel at Re = 100, compared with the "2D-2" case of Schäfer & Turek (1996), the standard check for unsteady incompressible CFD.
 
 ![vorticity](docs/vorticity.png)
 
@@ -15,9 +15,9 @@ A from-scratch **Lattice Boltzmann (D2Q9)** solver for unsteady flow past a cyli
 | Mean drag coefficient Cd | 3.264 | 3.278 | ≈ 3.2 (Cd,max 3.22 – 3.24) |
 | Max drag coefficient Cd,max | 3.396 | 3.412 | 3.22 – 3.24 |
 
-- The **shedding frequency is inside the reference range** on both grids.
+- The shedding frequency is inside the reference range on both grids.
 - Lift amplitude is within 2–6 % of the reference; mean drag is within ~1.5 % of the reference peak value.
-- Peak drag is ~5 % high. The drag signal carries pressure-wave noise that bounces between inlet and outlet (a known weakness of simple LBM open boundaries), which inflates its peaks — see the roadmap.
+- Peak drag is ~5 % high. Pressure waves bounce between inlet and outlet (a known weakness of simple LBM open boundaries) and push the peaks up; see the roadmap.
 
 ![forces](docs/forces.png)
 
@@ -40,7 +40,7 @@ Geometry follows the benchmark: channel 22 D × 4.1 D, cylinder centre 2 D from 
 
 ### What made the difference
 
-The first version used plain staircase bounce-back on the cylinder: the Strouhal number was already right, but drag and lift were 12–20 % too high. Switching the cylinder to **interpolated bounce-back** — which uses the exact distance from each fluid node to the curved wall — brought lift from 1.21 to 0.98 at the same resolution. A second fix replaced a zero-gradient outlet with a fixed-pressure outlet, which stopped mass slowly accumulating in the channel and drifting the drag over long runs.
+The first version used plain staircase bounce-back on the cylinder: the Strouhal number was already right, but drag and lift were 12–20 % too high. Switching the cylinder to interpolated bounce-back, which uses the exact distance from each fluid node to the curved wall, brought lift from 1.21 to 0.98 at the same resolution. A second fix replaced a zero-gradient outlet with a fixed-pressure outlet, which stopped mass slowly accumulating in the channel and drifting the drag over long runs.
 
 ## Usage
 
@@ -53,7 +53,7 @@ pytest                     # benchmark tests on the coarse grid
 
 ## Tests
 
-`tests/test_lbm.py` checks lattice symmetry and isotropy, the benchmark geometry and Reynolds number, the curved-wall link distances, the inflow profile, and — on a full coarse-grid run — that the **Strouhal number lies inside the published range**, peak lift is within 8 % and mean drag within 5 % of the reference.
+`tests/test_lbm.py` checks lattice symmetry and isotropy, the benchmark geometry and Reynolds number, the curved-wall link distances, and the inflow profile. On a full coarse-grid run it also checks that the Strouhal number lies inside the published range, peak lift is within 8 % and mean drag within 5 % of the reference.
 
 ## Roadmap
 
